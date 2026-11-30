@@ -1244,6 +1244,54 @@
         </a>
       </div>
     </div>
+  
+    <!-- ============================================== -->
+    <!-- 專案二：商業經營損益兩平 (Break-Even) 試算機 -->
+    <!-- ============================================== -->
+    <div class="project-header-box" style="margin-top: 3.5rem; border-color: rgba(56, 189, 248, 0.35); background: linear-gradient(135deg, rgba(56, 189, 248, 0.08), rgba(17, 24, 39, 0.95));">
+      <div style="display: flex; justify-content: space-between; align-items: flex-start; flex-wrap: wrap; gap: 1rem; margin-bottom: 1rem;">
+        <span class="hero-badge" style="background: rgba(56, 189, 248, 0.15); border-color: rgba(56, 189, 248, 0.4); color: #38bdf8; margin-bottom: 0;">
+          <i class="fa-solid fa-calculator"></i> 專案二 · 企管財務決策互動工具
+        </span>
+        <span class="hero-badge" style="background: rgba(16, 185, 129, 0.15); border-color: rgba(16, 185, 129, 0.4); color: #34d399; margin-bottom: 0;">
+          <i class="fa-solid fa-circle-check"></i> CVP 模型 × Chart.js 即時動態連動
+        </span>
+      </div>
+
+      <h3>
+        <i class="fa-solid fa-chart-pie" style="color: #38bdf8;"></i>
+        運動市場實體門市 · 商業經營損益兩平 (Break-Even) × 獲利敏感度動態試算機
+      </h3>
+      <p>
+        本專案以<strong>「運動市場實體門市（運動用品、機能配件與運動補給）」</strong>為商業情境，運用企業管理財務核心<strong>本量利分析（Cost-Volume-Profit, CVP）</strong>模型。
+        結合純前端 HTML5 + CSS3 + JavaScript 與 <strong>Chart.js 動態折線交叉圖</strong>，提供 4 組直覺即時參數滑桿（售價 P: $150、變動成本 V: $60、每月固定成本 FC: $120,000、月銷售量 Q: 1,800件），
+        自動計算「損益兩平量」、「損益兩平營業額」、「預估淨利潤」與「安全邊際率」，並由系統即時生成專業企管經營診斷建議。
+      </p>
+
+      <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 1rem; margin: 1.5rem 0;">
+        <div style="background: rgba(255,255,255,0.03); border: 1px solid rgba(255,255,255,0.08); padding: 1rem; border-radius: 12px;">
+          <div style="color: #38bdf8; font-weight: 700; font-size: 0.9rem; margin-bottom: 0.3rem;"><i class="fa-solid fa-sliders"></i> 即時敏感度控制面板</div>
+          <div style="color: var(--text-muted); font-size: 0.85rem;">雙向滑桿與輸入框同步連動，拖曳時即時重算所有財務指標</div>
+        </div>
+        <div style="background: rgba(255,255,255,0.03); border: 1px solid rgba(255,255,255,0.08); padding: 1rem; border-radius: 12px;">
+          <div style="color: #10b981; font-weight: 700; font-size: 0.9rem; margin-bottom: 0.3rem;"><i class="fa-solid fa-coins"></i> 3 大核心 KPI + 安全邊際</div>
+          <div style="color: var(--text-muted); font-size: 0.85rem;">損益兩平量 1,334 件 / 兩平營收 NT$200,000 / 安全邊際 25.9% 穩健水準</div>
+        </div>
+        <div style="background: rgba(255,255,255,0.03); border: 1px solid rgba(255,255,255,0.08); padding: 1rem; border-radius: 12px;">
+          <div style="color: #f97316; font-weight: 700; font-size: 0.9rem; margin-bottom: 0.3rem;"><i class="fa-solid fa-brain"></i> 企管顧問即時診斷</div>
+          <div style="color: var(--text-muted); font-size: 0.85rem;">自動依據計算結果動態輸出門市定價、排班精簡或展店加盟之決策指南</div>
+        </div>
+      </div>
+
+      <div style="display: flex; gap: 1rem; flex-wrap: wrap; align-items: center; margin-top: 1.5rem;">
+        <a href="calculator.html" target="_blank" class="btn btn-primary" style="background: linear-gradient(135deg, #0284c7, #38bdf8); border: none; box-shadow: 0 4px 20px rgba(56, 189, 248, 0.4);">
+          <i class="fa-solid fa-arrow-up-right-from-square"></i> 開啟動態試算機獨立工具 (calculator.html)
+        </a>
+        <span style="font-size: 0.85rem; color: var(--text-muted);">
+          <i class="fa-solid fa-bolt" style="color: #fbbf24;"></i> 純前端純靜態網頁，免後端，支援手機與電腦隨開即算！
+        </span>
+      </div>
+    </div>
   </section>
 
   <!-- 升學動機與未來展望 Aspirations -->
@@ -1934,15 +1982,19 @@
 畢業於<strong>治平高中體育班</strong>（800公尺全國前10名、PB 1分59秒），現就讀於<strong>萬能科技大學 企業管理系（進修部四企1甲）</strong>。<br><br>
 我將競技運動員淬鍊出的「極度自律、高抗壓性與配速思維」融入企管商務領域，目標成為兼具量化決策與執行力的<strong>營運分析師、專案管理主管或行政管理主管</strong>！`,
 
-      project: `<strong>【重點專案成果：產業深度趨勢分析】</strong><br>
-📊 <strong>2026 台灣低碳綠能與運動科技供應鏈趨勢分析</strong><br><br>
-• <strong>技術亮點</strong>：運用 <code>Chart.js</code> 繪製市場規模預測（CAGR 23%）與板塊佔比，並分析龍頭企業商業策略佈局。<br>
-• <strong>核心價值</strong>：將繁雜數據轉化為高階決策圖表，兼備宏觀視野與實踐洞察。<br>
-<div class="ai-project-card">
-  <div class="ai-project-card-title">🚀 專案成果展示區</div>
-  <div class="ai-project-card-desc">點擊下方按鈕，直接為您平滑跳轉至網頁的專案互動圖表與研究區塊！</div>
+      project: `<strong>【余泰宗重點專案成果展示】</strong><br><br>
+1️⃣ <strong>專案一：運動相關產業深度趨勢分析報告</strong><br>
+• 運用 <code>Chart.js</code> 繪製全球運動科技 (CAGR 23%) 與台灣運動經濟四大板塊佔比，梳理近 8,000 億產值商業脈絡。<br>
+<div class="ai-project-card" style="margin-bottom: 12px;">
   <a href="#projects" class="ai-cta-btn" onclick="document.querySelector('#projects')?.scrollIntoView({behavior: 'smooth'});">
-    <span>立即前往專案成果區</span> →
+    <span>瀏覽專案一數據圖表</span> →
+  </a>
+</div>
+2️⃣ <strong>專案二：運動門市商業損益兩平 (Break-Even) × 敏感度試算機</strong><br>
+• 建立 CVP 財務分析動態模型，包含 4 組即時滑桿、3 大核心 KPI 與總營收/總成本交叉折線圖，並內建企管顧問即時經營診斷！<br>
+<div class="ai-project-card">
+  <a href="calculator.html" target="_blank" class="ai-cta-btn" style="background: linear-gradient(135deg, #0284c7, #38bdf8);">
+    <span>開啟動態試算機獨立網頁</span> 🚀
   </a>
 </div>`,
 
