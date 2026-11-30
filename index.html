@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+﻿<!DOCTYPE html>
 <html lang="zh-Hant-TW">
 <head>
   <meta charset="UTF-8">
@@ -1432,5 +1432,640 @@
       }
     });
   </script>
+<!-- ================================================= -->
+<!-- 🤖 余泰宗 AI 數位履歷分身懸浮聊天小元件 (Start) -->
+<!-- ================================================= -->
+<style>
+  :root {
+    --ai-primary: #f97316; /* 延續網站活力橘色調 */
+    --ai-primary-glow: rgba(249, 115, 22, 0.45);
+    --ai-accent: #38bdf8;  /* 科技青藍 */
+    --ai-bg-glass: rgba(9, 13, 22, 0.94);
+    --ai-panel-border: rgba(255, 255, 255, 0.12);
+    --ai-msg-ai-bg: rgba(26, 34, 52, 0.88);
+    --ai-msg-user-bg: linear-gradient(135deg, #ea580c, #c2410c);
+    --ai-text-main: #f3f4f6;
+    --ai-text-sub: #9ca3af;
+  }
+
+  /* 浮動按鈕容器 */
+  .ai-widget-wrapper {
+    position: fixed;
+    bottom: 26px;
+    right: 26px;
+    z-index: 99999;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  }
+
+  /* 懸浮按鈕本體與呼吸光圈 */
+  .ai-launcher-btn {
+    width: 62px;
+    height: 62px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, #1f2937, #111827);
+    border: 2px solid rgba(249, 115, 22, 0.7);
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.5), 0 0 18px var(--ai-primary-glow);
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    position: relative;
+    transition: all 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+    outline: none;
+  }
+
+  .ai-launcher-btn:hover {
+    transform: scale(1.08) translateY(-2px);
+    box-shadow: 0 12px 30px rgba(0, 0, 0, 0.6), 0 0 24px rgba(249, 115, 22, 0.85);
+    border-color: #fb923c;
+  }
+
+  /* 呼吸動畫外環 */
+  .ai-launcher-btn::after {
+    content: "";
+    position: absolute;
+    inset: -6px;
+    border-radius: 50%;
+    border: 2px solid #f97316;
+    opacity: 0.65;
+    animation: ai-pulse 2.2s infinite ease-out;
+    pointer-events: none;
+  }
+
+  @keyframes ai-pulse {
+    0% { transform: scale(0.92); opacity: 0.8; }
+    50% { transform: scale(1.18); opacity: 0; }
+    100% { transform: scale(0.92); opacity: 0; }
+  }
+
+  .ai-launcher-btn svg {
+    width: 30px;
+    height: 30px;
+    fill: none;
+    stroke: #fb923c;
+    stroke-width: 2;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+
+  /* 在線狀態綠點 */
+  .ai-online-badge {
+    position: absolute;
+    top: 3px;
+    right: 3px;
+    width: 13px;
+    height: 13px;
+    background-color: #10b981;
+    border: 2px solid #090d16;
+    border-radius: 50%;
+  }
+
+  /* 聊天主視窗 */
+  .ai-chat-window {
+    position: absolute;
+    bottom: 78px;
+    right: 0;
+    width: 385px;
+    max-width: calc(100vw - 32px);
+    height: 590px;
+    max-height: calc(100vh - 120px);
+    background: var(--ai-bg-glass);
+    backdrop-filter: blur(20px);
+    -webkit-backdrop-filter: blur(20px);
+    border: 1px solid var(--ai-panel-border);
+    border-radius: 20px;
+    box-shadow: 0 20px 50px rgba(0, 0, 0, 0.65), 0 0 28px rgba(249, 115, 22, 0.2);
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    opacity: 0;
+    pointer-events: none;
+    transform: scale(0.9) translateY(20px);
+    transform-origin: bottom right;
+    transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+  }
+
+  .ai-chat-window.active {
+    opacity: 1;
+    pointer-events: auto;
+    transform: scale(1) translateY(0);
+  }
+
+  /* 頂部標題列 */
+  .ai-header {
+    background: linear-gradient(90deg, rgba(31, 41, 55, 0.95), rgba(17, 24, 39, 0.95));
+    padding: 14px 18px;
+    border-bottom: 1px solid var(--ai-panel-border);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .ai-header-info {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+
+  .ai-avatar {
+    width: 40px;
+    height: 40px;
+    background: linear-gradient(135deg, #ea580c, #f97316);
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow: 0 0 12px var(--ai-primary-glow);
+  }
+
+  .ai-avatar svg {
+    width: 22px;
+    height: 22px;
+    stroke: #ffffff;
+  }
+
+  .ai-title-text h4 {
+    margin: 0;
+    font-size: 15px;
+    font-weight: 700;
+    color: var(--ai-text-main);
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .ai-status-tag {
+    font-size: 10px;
+    padding: 2px 7px;
+    background: rgba(16, 185, 129, 0.15);
+    color: #34d399;
+    border: 1px solid rgba(16, 185, 129, 0.3);
+    border-radius: 99px;
+    font-weight: 600;
+  }
+
+  .ai-title-text p {
+    margin: 2px 0 0;
+    font-size: 11px;
+    color: var(--ai-text-sub);
+  }
+
+  .ai-close-btn {
+    background: transparent;
+    border: none;
+    color: var(--ai-text-sub);
+    cursor: pointer;
+    padding: 6px;
+    border-radius: 8px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: all 0.2s;
+  }
+
+  .ai-close-btn:hover {
+    background: rgba(255, 255, 255, 0.1);
+    color: #fff;
+  }
+
+  /* 快速推薦膠囊標籤區 (Chips) */
+  .ai-chips-bar {
+    padding: 10px 14px;
+    background: rgba(17, 24, 39, 0.7);
+    border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+    display: flex;
+    gap: 8px;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+
+  .ai-chips-bar::-webkit-scrollbar {
+    display: none;
+  }
+
+  .ai-chip {
+    white-space: nowrap;
+    background: rgba(249, 115, 22, 0.1);
+    border: 1px solid rgba(249, 115, 22, 0.3);
+    color: #fdba74;
+    padding: 6px 12px;
+    border-radius: 20px;
+    font-size: 12px;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    user-select: none;
+  }
+
+  .ai-chip:hover {
+    background: var(--ai-primary);
+    border-color: var(--ai-primary);
+    color: #ffffff;
+    transform: translateY(-1px);
+    box-shadow: 0 3px 10px var(--ai-primary-glow);
+  }
+
+  /* 訊息記錄區 */
+  .ai-messages-container {
+    flex: 1;
+    overflow-y: auto;
+    padding: 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    scroll-behavior: smooth;
+  }
+
+  .ai-msg {
+    max-width: 86%;
+    padding: 12px 16px;
+    border-radius: 14px;
+    font-size: 13.5px;
+    line-height: 1.6;
+    word-break: break-word;
+    animation: ai-fade-in 0.25s ease forwards;
+  }
+
+  @keyframes ai-fade-in {
+    from { opacity: 0; transform: translateY(8px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .ai-msg-bot {
+    align-self: flex-start;
+    background: var(--ai-msg-ai-bg);
+    color: var(--ai-text-main);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    border-top-left-radius: 3px;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.25);
+  }
+
+  .ai-msg-user {
+    align-self: flex-end;
+    background: var(--ai-msg-user-bg);
+    color: #ffffff;
+    border-top-right-radius: 3px;
+    box-shadow: 0 4px 12px rgba(234, 88, 12, 0.35);
+  }
+
+  /* 專案卡片導覽按鈕 */
+  .ai-project-card {
+    margin-top: 10px;
+    padding: 12px;
+    background: rgba(17, 24, 39, 0.85);
+    border-radius: 12px;
+    border: 1px solid rgba(249, 115, 22, 0.35);
+  }
+
+  .ai-project-card-title {
+    font-weight: 700;
+    color: #fb923c;
+    font-size: 13px;
+    margin-bottom: 4px;
+  }
+
+  .ai-project-card-desc {
+    font-size: 12px;
+    color: #d1d5db;
+    margin-bottom: 9px;
+  }
+
+  .ai-cta-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    background: linear-gradient(135deg, #ea580c, #f97316);
+    color: #ffffff !important;
+    padding: 7px 14px;
+    border-radius: 8px;
+    text-decoration: none;
+    font-size: 12px;
+    font-weight: 700;
+    transition: all 0.2s;
+    box-shadow: 0 3px 10px rgba(249, 115, 22, 0.4);
+  }
+
+  .ai-cta-btn:hover {
+    background: linear-gradient(135deg, #c2410c, #ea580c);
+    transform: translateX(3px);
+  }
+
+  /* 打字指示器 (Typing Indicator) */
+  .ai-typing-indicator {
+    display: none;
+    align-self: flex-start;
+    background: var(--ai-msg-ai-bg);
+    padding: 10px 14px;
+    border-radius: 14px;
+    border-top-left-radius: 3px;
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    gap: 4px;
+    align-items: center;
+  }
+
+  .ai-typing-indicator.visible {
+    display: flex;
+  }
+
+  .ai-dot {
+    width: 6px;
+    height: 6px;
+    background: #fb923c;
+    border-radius: 50%;
+    animation: ai-wave 1.2s infinite ease-in-out;
+  }
+
+  .ai-dot:nth-child(2) { animation-delay: 0.2s; }
+  .ai-dot:nth-child(3) { animation-delay: 0.4s; }
+
+  @keyframes ai-wave {
+    0%, 60%, 100% { transform: translateY(0); opacity: 0.4; }
+    30% { transform: translateY(-4px); opacity: 1; }
+  }
+
+  /* 底部輸入區域 */
+  .ai-footer {
+    padding: 12px 14px;
+    background: rgba(17, 24, 39, 0.92);
+    border-top: 1px solid var(--ai-panel-border);
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .ai-input {
+    flex: 1;
+    background: rgba(31, 41, 55, 0.7);
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    border-radius: 22px;
+    padding: 9px 16px;
+    font-size: 13.5px;
+    color: #fff;
+    outline: none;
+    transition: border-color 0.2s;
+  }
+
+  .ai-input:focus {
+    border-color: #f97316;
+    background: rgba(31, 41, 55, 0.95);
+  }
+
+  .ai-input::placeholder {
+    color: #6b7280;
+  }
+
+  .ai-send-btn {
+    width: 38px;
+    height: 38px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, #ea580c, #f97316);
+    border: none;
+    color: white;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: all 0.2s;
+    outline: none;
+    flex-shrink: 0;
+  }
+
+  .ai-send-btn:hover {
+    transform: scale(1.06);
+    background: linear-gradient(135deg, #c2410c, #ea580c);
+  }
+
+  .ai-send-btn svg {
+    width: 17px;
+    height: 17px;
+    transform: translateX(1px);
+  }
+
+  @media (max-width: 480px) {
+    .ai-widget-wrapper {
+      bottom: 16px;
+      right: 16px;
+    }
+    .ai-chat-window {
+      width: calc(100vw - 32px);
+      height: 75vh;
+      bottom: 74px;
+    }
+  }
+</style>
+
+<div class="ai-widget-wrapper">
+  <!-- 聊天彈出主視窗 -->
+  <div class="ai-chat-window" id="aiChatWindow">
+    <!-- 頂部資訊列 -->
+    <div class="ai-header">
+      <div class="ai-header-info">
+        <div class="ai-avatar">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <rect x="3" y="11" width="18" height="10" rx="2"></rect>
+            <circle cx="12" cy="5" r="2"></circle>
+            <path d="M12 7v4"></path>
+            <line x1="8" y1="16" x2="8" y2="16"></line>
+            <line x1="16" y1="16" x2="16" y2="16"></line>
+          </svg>
+        </div>
+        <div class="ai-title-text">
+          <h4>余泰宗 的 AI 分身 <span class="ai-status-tag">Online</span></h4>
+          <p>萬能科大企管系 · 800m 全國前十</p>
+        </div>
+      </div>
+      <button class="ai-close-btn" id="aiCloseBtn" title="關閉視窗">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <line x1="18" y1="6" x2="6" y2="18"></line>
+          <line x1="6" y1="6" x2="18" y2="18"></line>
+        </svg>
+      </button>
+    </div>
+
+    <!-- 4 個快速提問膠囊標籤 (Chips) -->
+    <div class="ai-chips-bar">
+      <div class="ai-chip" data-query="請自我介紹">🌟 請自我介紹</div>
+      <div class="ai-chip" data-query="介紹你的產業分析專案">📊 介紹產業分析專案</div>
+      <div class="ai-chip" data-query="你的企管與特質專長">💼 企管與特質專長</div>
+      <div class="ai-chip" data-query="如何聯絡泰宗">📬 如何聯絡泰宗</div>
+    </div>
+
+    <!-- 聊天對話區 -->
+    <div class="ai-messages-container" id="aiMsgContainer">
+      <div class="ai-typing-indicator" id="aiTypingIndicator">
+        <div class="ai-dot"></div>
+        <div class="ai-dot"></div>
+        <div class="ai-dot"></div>
+      </div>
+    </div>
+
+    <!-- 底部輸入列 -->
+    <div class="ai-footer">
+      <input type="text" class="ai-input" id="aiInput" placeholder="輸入問題，或點選上方標籤..." autocomplete="off" />
+      <button class="ai-send-btn" id="aiSendBtn" title="送出">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <line x1="22" y1="2" x2="11" y2="13"></line>
+          <polygon points="22 2 15 22 11 13 2 9 22 2"></polygon>
+        </svg>
+      </button>
+    </div>
+  </div>
+
+  <!-- 圓形懸浮按鈕 (含呼吸微光動畫) -->
+  <button class="ai-launcher-btn" id="aiLauncherBtn" title="與余泰宗的 AI 分身對話">
+    <div class="ai-online-badge"></div>
+    <svg viewBox="0 0 24 24">
+      <rect x="3" y="11" width="18" height="10" rx="2"></rect>
+      <circle cx="12" cy="5" r="2"></circle>
+      <path d="M12 7v4"></path>
+      <circle cx="9" cy="16" r="1"></circle>
+      <circle cx="15" cy="16" r="1"></circle>
+    </svg>
+  </button>
+</div>
+
+<!-- 智慧知識庫與互動控制腳本 -->
+<script>
+  (function () {
+    // 余泰宗專屬知識庫
+    const KB = {
+      greeting: "你好！我是<strong>余泰宗</strong>的 AI 數位履歷分身 🤖。隨時為您介紹泰宗的企管專業、800m 全國前十運動員特質與產業分析專案成果，想了解什麼呢？",
+      
+      intro: `<strong>【關於 余泰宗 (Tai-Tzong Yu)】</strong><br>
+畢業於<strong>治平高中體育班</strong>（800公尺全國前10名、PB 1分59秒），現就讀於<strong>萬能科技大學 企業管理系（進修部四企1甲）</strong>。<br><br>
+我將競技運動員淬鍊出的「極度自律、高抗壓性與配速思維」融入企管商務領域，目標成為兼具量化決策與執行力的<strong>營運分析師、專案管理主管或行政管理主管</strong>！`,
+
+      project: `<strong>【重點專案成果：產業深度趨勢分析】</strong><br>
+📊 <strong>2026 台灣低碳綠能與運動科技供應鏈趨勢分析</strong><br><br>
+• <strong>技術亮點</strong>：運用 <code>Chart.js</code> 繪製市場規模預測（CAGR 23%）與板塊佔比，並分析龍頭企業商業策略佈局。<br>
+• <strong>核心價值</strong>：將繁雜數據轉化為高階決策圖表，兼備宏觀視野與實踐洞察。<br>
+<div class="ai-project-card">
+  <div class="ai-project-card-title">🚀 專案成果展示區</div>
+  <div class="ai-project-card-desc">點擊下方按鈕，直接為您平滑跳轉至網頁的專案互動圖表與研究區塊！</div>
+  <a href="#projects" class="ai-cta-btn" onclick="document.querySelector('#projects')?.scrollIntoView({behavior: 'smooth'});">
+    <span>立即前往專案成果區</span> →
+  </a>
+</div>`,
+
+      skills: `<strong>【核心特質與企管專業】</strong><br>
+🔹 <strong>商務數據分析</strong>：市場規模預測、圖表視覺化與商業洞察<br>
+🔹 <strong>Excel 進階統計</strong>：數據模型整理、函數與報表分析<br>
+🔹 <strong>專案管理與流程優化</strong>：標準化流程規劃、時程把控與執行<br>
+🔹 <strong>領導與抗壓韌性</strong>：全國高中 800m 頂尖大賽心理素質、團隊組織溝通<br><br>
+🎯 <strong>未來職涯目標</strong>：營運分析師 / 專案管理主管 / 行政管理主管`,
+
+      contact: `<strong>【聯絡 余泰宗】</strong><br>
+非常期待能與您進一步交流與面試機會！<br><br>
+📧 <strong>Email</strong>：<a href="mailto:taps20143104@gmail.com" style="color:#fdba74;">taps20143104@gmail.com</a><br>
+📱 <strong>電話</strong>：<a href="tel:0925890821" style="color:#fdba74;">0925-890-821</a><br>
+📍 <strong>所在地</strong>：台灣 (Taiwan)<br><br>
+您也可以直接點擊頁面右上角的「聯絡我」按鈕與泰宗聯繫！`,
+
+      fallback: `收到！這項問題泰宗會親自為您詳細解說。您可以點選上方膠囊標籤，快速查看泰宗的<strong>「自我介紹」</strong>、<strong>「產業分析專案」</strong>、<strong>「核心專長」</strong>或<strong>「聯絡方式」</strong>喔！`
+    };
+
+    const launcherBtn = document.getElementById("aiLauncherBtn");
+    const chatWindow = document.getElementById("aiChatWindow");
+    const closeBtn = document.getElementById("aiCloseBtn");
+    const msgContainer = document.getElementById("aiMsgContainer");
+    const inputField = document.getElementById("aiInput");
+    const sendBtn = document.getElementById("aiSendBtn");
+    const typingIndicator = document.getElementById("aiTypingIndicator");
+    const chips = document.querySelectorAll(".ai-chip");
+
+    let isGreetingSent = false;
+
+    // 開關聊天視窗
+    function toggleChat() {
+      const isActive = chatWindow.classList.toggle("active");
+      if (isActive) {
+        if (!isGreetingSent) {
+          triggerBotResponse(KB.greeting, 250);
+          isGreetingSent = true;
+        }
+        setTimeout(() => inputField.focus(), 300);
+      }
+    }
+
+    launcherBtn.addEventListener("click", toggleChat);
+    closeBtn.addEventListener("click", () => chatWindow.classList.remove("active"));
+
+    // 點擊視窗外自動收合
+    document.addEventListener("click", (e) => {
+      if (!chatWindow.contains(e.target) && !launcherBtn.contains(e.target) && chatWindow.classList.contains("active")) {
+        chatWindow.classList.remove("active");
+      }
+    });
+
+    function scrollToBottom() {
+      msgContainer.scrollTop = msgContainer.scrollHeight;
+    }
+
+    function appendMessage(content, sender = "bot") {
+      const msgDiv = document.createElement("div");
+      msgDiv.className = `ai-msg ai-msg-${sender}`;
+      msgDiv.innerHTML = content;
+      msgContainer.insertBefore(msgDiv, typingIndicator);
+      scrollToBottom();
+      return msgDiv;
+    }
+
+    // 模擬 AI 打字中動畫
+    function triggerBotResponse(htmlContent, delay = 550) {
+      typingIndicator.classList.add("visible");
+      scrollToBottom();
+
+      setTimeout(() => {
+        typingIndicator.classList.remove("visible");
+        appendMessage(htmlContent, "bot");
+      }, delay);
+    }
+
+    // 關鍵字語意匹配
+    function matchAnswer(userText) {
+      const text = userText.toLowerCase().trim();
+      
+      if (text.includes("專案") || text.includes("產業") || text.includes("chart") || text.includes("電動車") || text.includes("綠能") || text.includes("研究")) {
+        return KB.project;
+      }
+      if (text.includes("專長") || text.includes("能力") || text.includes("技能") || text.includes("excel") || text.includes("特質") || text.includes("目標") || text.includes("職涯") || text.includes("企管")) {
+        return KB.skills;
+      }
+      if (text.includes("介紹") || text.includes("你是誰") || text.includes("背景") || text.includes("學歷") || text.includes("萬能") || text.includes("治平") || text.includes("800") || text.includes("泰宗")) {
+        return KB.intro;
+      }
+      if (text.includes("聯絡") || text.includes("電話") || text.includes("信箱") || text.includes("email") || text.includes("mail") || text.includes("手機") || text.includes("找你")) {
+        return KB.contact;
+      }
+      return KB.fallback;
+    }
+
+    function handleUserSend(text) {
+      const query = (text || inputField.value).trim();
+      if (!query) return;
+
+      appendMessage(query, "user");
+      inputField.value = "";
+
+      const answer = matchAnswer(query);
+      triggerBotResponse(answer, 500);
+    }
+
+    sendBtn.addEventListener("click", () => handleUserSend());
+    inputField.addEventListener("keydown", (e) => {
+      if (e.key === "Enter") handleUserSend();
+    });
+
+    chips.forEach((chip) => {
+      chip.addEventListener("click", () => {
+        const query = chip.getAttribute("data-query");
+        handleUserSend(query);
+      });
+    });
+  })();
+</script>
+<!-- ================================================= -->
+<!-- 🤖 余泰宗 AI 數位履歷分身懸浮聊天小元件 (End) -->
+<!-- ================================================= -->
+
 </body>
 </html>
